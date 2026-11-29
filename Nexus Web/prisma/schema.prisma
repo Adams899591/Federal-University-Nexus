@@ -1,0 +1,367 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+
+
+
+// ============================================================
+//  FUDMA STUDENT PORTAL - Prisma schema (12 tables)
+//
+//  Tables are ordered so that a table only references tables
+//  ABOVE it. Seed (faker) in this same order and no foreign
+//  key will ever point to a row that does not exist yet:
+//
+//   1  User              (no dependency)
+//   2  Lecturer          -> User
+//   3  Student           -> User
+//   4  DigitalId         -> Student
+//   5  Course            -> Lecturer
+//   6  Registration      -> Student, Course
+//   7  Result            -> Registration
+//   8  SemesterResult    -> Student
+//   9  Timetable         -> Course
+//   10 Fee               -> Student
+//   11 Accommodation     -> Student
+//   12 Notification      -> Student (optional)
+// ============================================================
+
+// ---------------------------- ENUMS ----------------------------
+
+enum Role {
+  STUDENT
+  LECTURER
+}
+
+enum Semester {
+  FIRST
+  SECOND
+}
+
+enum StudentStatus {
+  ACTIVE
+  GRADUATED
+  SUSPENDED
+  WITHDRAWN
+}
+
+enum CourseCategory {
+  CORE
+  ELECTIVE
+}
+
+enum RegistrationStatus {
+  REGISTERED
+  DROPPED
+}
+
+enum SlotType {
+  LECTURE
+  EXAM
+}
+
+enum PaymentStatus {
+  PAID
+  PART
+  UNPAID
+}
+
+enum IdStatus {
+  VERIFIED
+  EXPIRED
+  BLOCKED
+}
+
+enum AllocationStatus {
+  CONFIRMED
+  PENDING
+}
+
+// ============================================================
+// 1. USER - login account for students AND lecturers
+// ============================================================
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+
+  // One-to-one: a user is EITHER a student OR a lecturer,
+  // so only one of these two will be filled for each user.
+  student  Student?
+  lecturer Lecturer?
+}
+
+// ============================================================
+// 2. LECTURER - profile details of a lecturer
+// ============================================================
+model Lecturer {
+  id         String  @id @default(cuid())
+  name       String
+  title      String? // e.g. Dr., Prof., Engr.
+  department String
+  phone      String?
+  office     String?
+
+  // One-to-one with User (references User.id)
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+
+  // One-to-many: one lecturer teaches many courses
+  courses Course[]
+}
+
+// ============================================================
+// 3. STUDENT - profile details of a student
+// ============================================================
+model Student {
+  id           String        @id @default(cuid())
+  name         String
+  matricNo     String        @unique // e.g. CSA/2022/1045
+  photo        String?
+  programme    String // e.g. B.Sc. Computer Science
+  department   String
+  faculty      String
+  entrySession String // e.g. 2022/2023 -> decides the student's level
+  currentLevel Int // 100, 200, 300, 400 - used to hide higher-level records
+  status       StudentStatus @default(ACTIVE)
+
+  // One-to-one with User (references User.id)
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+
+  // One-to-one: one student has one digital ID
+  digitalId DigitalId?
+
+  // One-to-many: everything below belongs to one student
+  registrations   Registration[]
+  semesterResults SemesterResult[]
+  fees            Fee[]
+  accommodations  Accommodation[]
+  notifications   Notification[]
+}
+
+// ============================================================
+// 4. DIGITAL ID - one digital ID card per student
+// ============================================================
+model DigitalId {
+  id           String   @id @default(cuid())
+  cardNo       String   @unique
+  securityCode String // e.g. FUDMA-ID-2025
+  barcode      String // e.g. 922234 898698
+  issueDate    DateTime
+  expiryDate   DateTime
+  status       IdStatus @default(VERIFIED)
+
+  // One-to-one with Student (references Student.id)
+  studentId String  @unique
+  student   Student @relation(fields: [studentId], references: [id])
+}
+
+// ============================================================
+// 5. COURSE - catalogue of every course, 100L to 400L
+// ============================================================
+model Course {
+  id       String   @id @default(cuid())
+  code     String   @unique // e.g. CSC 411
+  title    String
+  units    Int
+  level    Int // 100 - 400
+  semester Semester
+
+  // Many-to-one: many courses can be taught by one lecturer
+  lecturerId String
+  lecturer   Lecturer @relation(fields: [lecturerId], references: [id])
+
+  // One-to-many: one course has many registrations and timetable slots
+  registrations Registration[]
+  timetables    Timetable[]
+}
+
+// ============================================================
+// 6. REGISTRATION - a student registering a course in a
+//    session and semester (the course form)
+// ============================================================
+model Registration {
+  id       String   @id @default(cuid())
+  session  String // e.g. 2025/2026
+  semester Semester
+  level    Int // level the student was in when registering
+
+  category               CourseCategory     @default(CORE)
+  status                 RegistrationStatus @default(REGISTERED)
+  confirmedByExamOfficer Boolean            @default(false)
+  confirmedByHod         Boolean            @default(false)
+  confirmedByDean        Boolean            @default(false)
+
+  // Many-to-one: references Student.id
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id])
+
+  // Many-to-one: references Course.id
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id])
+
+  // One-to-one: a registration gets one result once the score is out.
+  // No result row yet = result not released.
+  result Result?
+
+  // A student cannot register the same course twice in one session
+  @@unique([studentId, courseId, session])
+}
+
+// ============================================================
+// 7. RESULT - scores for ONE registered course
+//
+//   CA1 + CA2 + CA3 + CA4 = 40  (each CA is 10)
+//   Exam                  = 60
+//   Total                 = 100
+//
+//   Grade (5-point scale):
+//     70 - 100 -> A (5)
+//     60 - 69  -> B (4)
+//     50 - 59  -> C (3)
+//     45 - 49  -> D (2)
+//     40 - 44  -> E (1)
+//     0  - 39  -> F (0)
+// ============================================================
+model Result {
+  id         String @id @default(cuid())
+  ca1        Float  @default(0) // max 10
+  ca2        Float  @default(0) // max 10
+  ca3        Float  @default(0) // max 10
+  ca4        Float  @default(0) // max 10
+  exam       Float  @default(0) // max 60
+  total      Float  @default(0) // ca1 + ca2 + ca3 + ca4 + exam
+  grade      String // A, B, C, D, E or F
+  gradePoint Int // 5, 4, 3, 2, 1 or 0
+
+  // One-to-one with Registration (references Registration.id)
+  registrationId String       @unique
+  registration   Registration @relation(fields: [registrationId], references: [id])
+}
+
+// ============================================================
+// 8. SEMESTER RESULT - summary row for one semester
+//    (the "Senate Approved Results" list; View opens the
+//    course results of that semester from Result)
+//
+//   tcr    = total credits registered
+//   tce    = total credits earned (units of courses not failed)
+//   tgp    = total grade points  (sum of units x gradePoint)
+//   lcgpa  = CGPA of the previous semester (null in the first)
+//   gpa    = tgp / tcr for this semester
+//   cgpa   = cumulative GPA up to and including this semester
+// ============================================================
+model SemesterResult {
+  id       String   @id @default(cuid())
+  session  String // e.g. 2024/2025
+  semester Semester
+  level    Int
+  tcr      Int
+  tce      Int
+  tgp      Float
+  lcgpa    Float?
+  gpa      Float
+  cgpa     Float
+
+  // Many-to-one: references Student.id
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id])
+
+  // One summary row per student per semester
+  @@unique([studentId, session, semester])
+}
+
+// ============================================================
+// 9. TIMETABLE - lecture and exam slots of a course
+// ============================================================
+model Timetable {
+  id        String    @id @default(cuid())
+  type      SlotType // LECTURE or EXAM
+  day       String? // Monday - Saturday (lectures)
+  date      DateTime? // exam date (exams)
+  startTime String // e.g. 08:00
+  endTime   String // e.g. 10:00
+  venue     String
+
+  // Many-to-one: references Course.id
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id])
+}
+
+// ============================================================
+// 10. FEE - school fees for ONE student in ONE semester
+//     Amounts are in naira (whole numbers)
+// ============================================================
+model Fee {
+  id          String   @id @default(cuid())
+  session     String
+  semester    Semester
+  tuition     Int // Tuition & Registration
+  ictLevy     Int // ICT & Technology Levy
+  deptDues    Int // Departmental & Faculty Dues
+  libraryFees Int // Library & Identity Fees
+  totalFee    Int // sum of the four items above
+  amountPaid  Int      @default(0)
+  balance     Int // totalFee - amountPaid
+
+  status    PaymentStatus @default(UNPAID)
+  reference String? // payment reference / receipt number
+  paidAt    DateTime?
+
+  // Many-to-one: references Student.id
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id])
+
+  // One fee record per student per semester
+  @@unique([studentId, session, semester])
+}
+
+// ============================================================
+// 11. ACCOMMODATION - hostel allocation for a session
+// ============================================================
+model Accommodation {
+  id          String           @id @default(cuid())
+  session     String
+  hostelName  String // e.g. Emerald Hall
+  roomNo      String // e.g. 201
+  occupancy   String // e.g. 4/4
+  status      AllocationStatus @default(CONFIRMED)
+  allocatedAt DateTime
+
+  // Many-to-one: references Student.id
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id])
+
+  // One allocation per student per session
+  @@unique([studentId, session])
+}
+
+// ============================================================
+// 12. NOTIFICATION - announcements and alerts
+// ============================================================
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  body      String   @db.Text
+  isUrgent  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  // Optional many-to-one: references Student.id.
+  // NULL = sent to ALL students.
+  studentId String?
+  student   Student? @relation(fields: [studentId], references: [id])
+}
