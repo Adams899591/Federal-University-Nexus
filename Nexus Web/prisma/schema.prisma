@@ -134,6 +134,7 @@ model Student {
   programme    String // e.g. B.Sc. Computer Science
   department   String
   faculty      String
+  qrCode String? @unique
   entrySession String // e.g. 2022/2023 -> decides the student's level
   currentLevel Int // 100, 200, 300, 400 - used to hide higher-level records
   status       StudentStatus @default(ACTIVE)

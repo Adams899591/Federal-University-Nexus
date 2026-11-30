@@ -16,8 +16,8 @@ const PROFILE = { href: "/screens/profile", ready: true };
 const SERVICES = [
   { title: "Digital Student ID Card", desc: "View and show your ID card", icon: "credit-card", href: "/screens/id-card", ready: true },
   { title: "Hostel Accommodation", desc: "Your hostel and room details", icon: "home", href: "/screens/hostel", ready: false },
-  { title: "Exam Clearance Slip", desc: "Check if you are cleared for exams", icon: "file-text", href: "/screens/clearance", ready: false, gold: true },
-  { title: "Library & E-Resources", desc: "Books, journals and past questions", icon: "book", href: "/screens/library", ready: false },
+  { title: "Exam Clearance Slip", desc: "Check if you are cleared for exams", icon: "file-text", href: "/screens/clearance", ready: true, gold: true },
+  { title: "Library & E-Resources", desc: "Books, journals and past questions", icon: "book", href: "/screens/library", ready: true },
   { title: "Help & Support", desc: "Get help with portal issues", icon: "help-circle", href: "/screens/support", ready: false },
 ];
 
@@ -205,7 +205,7 @@ export default function MoreScreen() {
           <Text className="text-[15px] font-extrabold text-red-600">Log Out</Text>
         </Pressable>
 
-        <Text className="text-center text-xs text-slate-400">Federal University Dutsin-Ma • Student Portal</Text>
+        <Text className="text-center text-xs text-slate-400">Federal University Nexus • Student Portal</Text>
       </ScrollView>
 
       <View pointerEvents="none" className="absolute inset-x-0 top-0 bg-[#0a5c2e]" style={{ height: insets.top }} />

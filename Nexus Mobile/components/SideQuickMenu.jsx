@@ -14,9 +14,10 @@ const PANEL_W = 76;
 const ITEMS = [
   { label: "Profile", icon: "user", href: "/screens/profile" },
   { label: "ID Card", icon: "credit-card", href: "/screens/id-card" },
-  { label: "Hostel", icon: "home", href: "/hostel" },
+  // { label: "Hostel", icon: "home", href: "/hostel" },
+  { icon: "grid", label: "QR Code", href: "/screens/qr-code" },
   { label: "Clearance", icon: "file-text", href: "/screens/clearance" },
-  { label: "Library", icon: "book-open", href: "/library" },
+  { label: "Library", icon: "book-open", href: "/screens/library" },
 ];
 
 export default function SideQuickMenu() {

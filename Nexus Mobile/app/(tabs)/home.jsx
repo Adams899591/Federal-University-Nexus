@@ -126,7 +126,7 @@ const ACTIONS = [
   { label: "Results", icon: "bar-chart-2", href: "/results" },
   { label: "Fees", icon: "credit-card", href: "/fees" },
   { label: "Courses", icon: "book-open", href: "/courses" },
-  { label: "CBT", icon: "edit-3", href: "/more" },
+  { label: "CBT", icon: "edit-3", href: "/screens/cbt" },
 ];
 
 function QuickActions({ onGo }) {
@@ -322,7 +322,7 @@ export default function HomeScreen() {
 
   return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style="dark"/>
       <View pointerEvents="none" className="absolute inset-x-0 top-0 bg-[#0a5c2e]" style={{ height: insets.top }} />
 
       <ScrollView
