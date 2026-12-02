@@ -8,5 +8,5 @@
 import { Inngest } from "inngest";
 
 export const inngest = new Inngest({
-  id: "my-nextjs-app",          // Note: this should be change to the your app name
+  id: "fu-nexus",          // Note: this should be change to the your app name
 });

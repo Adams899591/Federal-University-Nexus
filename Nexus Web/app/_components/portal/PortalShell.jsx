@@ -110,7 +110,7 @@ function Sidebar({ pathname, onNavigate }) {
 
       {/* Log out */}
       <div className="border-t border-white/10 p-4">
-        <button
+        <button 
           type="button"
           onClick={() => signOut({ callbackUrl: "/auth/login" })}
           className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-[15px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white"

@@ -15,6 +15,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { UserContext } from "../../context/UserContext";
 import { api, clearSession } from "../../utils/api";
+import { usePushNotifications } from "../../firebase/pushNotification";
+
 
 const GREEN = "#0a5c2e";
 const CHART_H = 150;
@@ -291,11 +293,14 @@ export default function HomeScreen() {
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
 
+    usePushNotifications();
+  // ...the rest stays the same
+
   const load = useCallback(async () => {
     try {
       const res = await api.get("/dashboard");
       setData(res.data);
-      console.log(JSON.stringify(res.data, null, 2));
+      // console.log(JSON.stringify(res.data, null, 2));
       
       setError("");
     } catch (e) {

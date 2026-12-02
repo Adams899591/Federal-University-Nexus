@@ -1,36 +1,3 @@
-// import { inngest } from "../client";
-// import { sendMail } from "@/lib/mailer";
-
-// export const scheduledEmailJob = inngest.createFunction(
-//   {
-//     id: "scheduled-email-job",
-//     retries: 3,
-//   },
-//   {
-//     event: "app/email.schedule",
-//   },
-//   async ({ event, step }) => {
-
-//     // Wait until the scheduled date
-//     await step.sleepUntil(
-//       "wait-until-scheduled-time",
-//       event.data.scheduledAt
-//     );
-
-//     // Send the email
-//     await step.run("send-scheduled-email", async () => {
-//       return await sendMail({
-//         to: event.data.email,
-//         subject: event.data.subject,
-//         html: event.data.html,
-//       });
-//     });
-
-//     return { success: true };
-//   }
-// );
-
-
 import { inngest } from "@/lib/inngest/client";
 import { sendMail } from "@/lib/mailer";
 

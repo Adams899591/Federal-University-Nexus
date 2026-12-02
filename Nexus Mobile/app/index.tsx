@@ -118,7 +118,7 @@ export default function Splash() {
           entering={FadeInDown.delay(300).duration(600)}
           className="mt-7 text-center text-[24px] font-extrabold text-white"
         >
-          Federal University Dutsin-Ma
+          Federal University Nexus
         </Animated.Text>
         <Animated.Text
           entering={FadeInDown.delay(450).duration(600)}

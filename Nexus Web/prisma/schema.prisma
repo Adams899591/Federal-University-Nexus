@@ -138,6 +138,7 @@ model Student {
   entrySession String // e.g. 2022/2023 -> decides the student's level
   currentLevel Int // 100, 200, 300, 400 - used to hide higher-level records
   status       StudentStatus @default(ACTIVE)
+  pushToken String?
 
   // One-to-one with User (references User.id)
   userId String @unique

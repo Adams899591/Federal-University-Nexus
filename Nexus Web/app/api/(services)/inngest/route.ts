@@ -14,7 +14,7 @@ import { sendEmailJob } from "@/lib/inngest/functions/email-jobs";
 
 import { scheduledEmailJob } from "@/lib/inngest/functions/scheduled-jobs";
 
-import { dailyTask, morningReport} from "@/lib/inngest/functions/recurring-tasks";
+import {dailyPush} from "@/lib/inngest/functions/recurring-tasks";
 
 // Add more function by importing them 
 
@@ -24,8 +24,9 @@ export const { GET, POST, PUT } = serve({
   functions: [
     sendEmailJob,
     scheduledEmailJob,
-    dailyTask,
-    morningReport,
+    dailyPush,
+    // dailyTask,
+    // morningReport,
     // Register the imported function here
   ],
 });

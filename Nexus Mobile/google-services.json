@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "568730328382",
+    "project_id": "federal-university-nexus",
+    "storage_bucket": "federal-university-nexus.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:568730328382:android:0a1fb618a7c406c4a9e06f",
+        "android_client_info": {
+          "package_name": "com.dev.adams.funexus"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCk-h0i63OnO724FFMyW8k3Lyk8JKzmYw4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
